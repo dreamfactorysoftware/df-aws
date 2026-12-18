@@ -1,6 +1,7 @@
 <?php
 namespace DreamFactory\Core\Aws\Models;
 
+use DreamFactory\Core\Aws\Services\RedshiftDb;
 use DreamFactory\Core\SqlDb\Models\SqlDbConfig;
 
 /**
@@ -9,6 +10,16 @@ use DreamFactory\Core\SqlDb\Models\SqlDbConfig;
  */
 class RedshiftDbConfig extends SqlDbConfig
 {
+    /**
+     * {@inheritdoc}
+     */
+    public function validate($data, $throwException = true)
+    {
+        RedshiftDb::checkConnectionValues((array)$this->getAttribute('connection'), true);
+
+        return parent::validate($data, $throwException);
+    }
+
     public static function getDriverName()
     {
         return 'redshift';
