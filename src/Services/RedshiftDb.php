@@ -8,6 +8,7 @@ use DreamFactory\Core\Enums\DbSimpleTypes;
 use DreamFactory\Core\SqlDb\Resources\StoredFunction;
 use DreamFactory\Core\SqlDb\Resources\StoredProcedure;
 use DreamFactory\Core\SqlDb\Services\SqlDb;
+use DreamFactory\Core\Utility\ScriptingSetting;
 use Illuminate\Support\Arr;
 
 /**
@@ -17,10 +18,34 @@ use Illuminate\Support\Arr;
  */
 class RedshiftDb extends SqlDb
 {
+    /**
+     * Connection values the Redshift connector writes into the connection string, none of them in quotes.
+     */
+    const CONNECTION_STRING_FIELDS = ['host', 'port', 'sslmode', 'database'];
+
     public static function adaptConfig(array &$config)
     {
         $config['driver'] = 'redshift';
         parent::adaptConfig($config);
+        static::checkConnectionValues($config);
+    }
+
+    /**
+     * While all scripting is disabled for this instance, refuses connection values with characters that separate
+     * settings in the connection string.
+     *
+     * @param array $config      Connection configuration
+     * @param bool  $withLookups Whether values may still hold lookup references, as in a configuration being saved
+     *
+     * @throws \DreamFactory\Core\Exceptions\ServiceUnavailableException
+     */
+    public static function checkConnectionValues(array $config, $withLookups = false)
+    {
+        ScriptingSetting::checkPostgresValues(
+            array_intersect_key($config, array_flip(static::CONNECTION_STRING_FIELDS)),
+            [],
+            $withLookups
+        );
     }
 
     public function getResourceHandlers()
