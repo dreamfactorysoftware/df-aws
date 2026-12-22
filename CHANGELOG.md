@@ -3,6 +3,8 @@ All notable changes to this project will be documented in this file.
 This project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased]
+### Changed
+- With `DF_SCRIPTING_DISABLE=all`, Redshift connection values with characters that separate connection string settings are refused (503).
 
 ## [0.20.2] - 2026-11-18
 - Laravel 13 compatibility for the Redshift connector.
